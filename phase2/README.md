@@ -247,8 +247,29 @@ python -m phase2.scripts.compare_runs --reference finetuned_lr1e-5_001
 ```
 
 Hasilnya di `results/summary.csv`, `results/training_summary.csv`,
-`results/experiments/README.md`, dan `results/experiments/comparison.json`
+dan `results/experiments/comparison.json`
 (selisih WER tiap run terhadap acuan beserta interval kepercayaan 95%).
+Ringkasan juga ditampilkan di terminal. Pada 235 ujaran validasi, pretrained
+beam 1 dan beam 5 menghasilkan WER 47,35% dan 44,15%; fine-tuned learning
+rate 1e-5 menghasilkan 26,99% dan 26,18%. Fine-tuning menggunakan epoch 4
+sebagai checkpoint terbaik. Angka ini mencakup seluruh ujaran validasi dan
+berbeda dari skor utama yang mengecualikan `[nama]`.
+
+### Variasi decoding dan preprocessing
+
+Checkpoint `ft_lr1e-5_001` epoch 4 dengan beam 5 menjadi kontrol. RMS + trim,
+beam 10, dan `length_penalty` 0,5 diuji pada pilot 24 ujaran dari dua penutur.
+Pada Apple MPS FP16, WER/CER kontrol adalah 26,61%/8,99%, RMS + trim
+26,21%/8,86%, beam 10 26,21%/8,86%, dan penalti panjang 27,02%/9,06%.
+
+RMS + trim dilanjutkan pada 231 ujaran validasi utama. WER/CER kontrol
+25,79%/8,78%, sedangkan RMS + trim 25,66%/8,76%. Penurunan WER sekitar
+0,12 poin, di bawah ambang yang ditetapkan sebesar 0,5 poin, sehingga
+konfigurasi final tetap beam 5 dengan `preprocess_v1`. Beam 10 dan penalti
+panjang hanya diuji pada pilot. Rincian hasil tersimpan di
+[`pilot_metrics.json`](results/decoding_experiments/pilot_metrics.json) dan
+[`full_mps_metrics.json`](results/decoding_experiments/full_mps_metrics.json).
+Skor test tidak dipakai untuk memilih konfigurasi.
 
 ## 8. Evaluasi
 
@@ -276,6 +297,15 @@ Model fine-tuned per speaker: S05 WER 20,05% / CER 5,29%, S10 WER 26,37% / CER 8
 Detail per run ada di `results/test/<run_id>/run.json` dan `evaluation/`.
 
 `predictions.csv` tidak masuk Git karena model dapat menuliskan nama penutur.
+
+Untuk membandingkan model dengan dekode dan lingkungan yang sama, kedua model
+diuji dengan beam 5, `preprocess_v1`, dan CPU `int8_float32`. Pada 228 ujaran
+utama, pretrained menghasilkan WER/CER 36,42%/12,13%, dan fine-tuned
+23,51%/7,22%. Tabel sebelumnya memakai baseline beam 1. Hasil rinci dan
+metadata tersedia pada folder `results/test/pretrained_beam5_evaluation_001`
+dan `results/test/finetuned_beam5_evaluation_001`; ID di metadata mencatat
+nama asli saat run dilakukan. Test hanya mencakup dua penutur, sehingga
+generalisasi ke penutur lain masih perlu diuji.
 
 Referensi: [Whisper](https://github.com/openai/whisper),
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper),
