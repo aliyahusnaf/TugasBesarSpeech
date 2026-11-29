@@ -58,7 +58,7 @@ Ulangi run fine-tuned dengan perintah `run_test` pada README Fase 2 dan ID baru.
 
 ## Contoh transkripsi
 
-Tiga contoh dipilih untuk memperlihatkan keberhasilan dan kesalahan yang masih muncul. WER/CER pada kolom terakhir adalah skor model fine-tuned per ujaran.
+WER/CER pada tabel berikut adalah skor model fine-tuned per ujaran.
 
 | Ujaran | Referensi | Pretrained | Fine-tuned | WER / CER final |
 | --- | --- | --- | --- | ---: |
@@ -66,6 +66,4 @@ Tiga contoh dipilih untuk memperlihatkan keberhasilan dan kesalahan yang masih m
 | S05_T04_0004 | jadi nasi tu wajib nian kau kasih | Jadi nasi itu wajib nyen kau kasih. | jadi nasi itu wajib nian kau kasih | 14,29% / 3,03% |
 | S10_T02_0019 | semuonyo perlu latihan sedikit demi sedikit | Semuanya perlu latihan sedikit demi sedikit. | semuannyo perlu hatihan sedikit demi sedikit | 33,33% / 6,98% |
 
-Pada contoh kedua, fine-tuned memulihkan `nian` tetapi mengganti `tu` menjadi `itu`. Pada contoh terakhir, model masih salah menulis `semuonyo` dan mengubah `latihan` menjadi `hatian`. Observasi ini berasal dari perbandingan teks. Aksen, noise, dan akurasi anotasi perlu diperiksa dengan mendengarkan audio sebelum dipakai sebagai penjelasan.
-
-Spesifikasi IF4071 Fase 2 (bagian 5 dan 10) meminta evaluasi WER/CER, variasi eksperimen yang dapat dijelaskan, contoh keluaran, serta analisis kesalahan. Rubriknya tidak menentukan ambang WER/CER. Bukti di sini mendukung pemakaian model untuk demonstrasi dan pelaporan eksperimen, dengan keterbatasan pada dua penutur uji. Pemakaian korpus kelompok lain dengan teknik yang sama dan koordinasi antarkelompok perlu dikonfirmasi sesuai bagian 2 spesifikasi.
+Pada contoh kedua, fine-tuned memulihkan `nian` tetapi mengganti `tu` menjadi `itu`. Pada contoh terakhir, model salah menulis `semuonyo` dan mengubah `latihan` menjadi `hatian`. Penyebab kesalahan perlu diperiksa dengan mendengarkan audio.
