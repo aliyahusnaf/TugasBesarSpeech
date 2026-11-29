@@ -1,12 +1,12 @@
-# Eksperimen perbaikan Whisper small
+# Eksperimen Whisper small
 
 Eksperimen memakai checkpoint `ft_lr1e-5_001` epoch 4, pembagian penutur yang sudah ada, dan set validasi yang sama. Kontrolnya adalah konfigurasi model final dengan beam 5. Setiap kandidat mengubah satu pengaturan. RMS dan trimming diperlakukan sebagai satu paket preprocessing karena keduanya diubah oleh konfigurasi yang sama.
 
 | Kandidat | Perubahan terhadap kontrol |
 | --- | --- |
-| `improve_ft_rms_trim.json` | Gunakan preprocessing RMS + trimming yang sudah ada |
-| `improve_ft_beam10.json` | Naikkan beam dari 5 ke 10 |
-| `improve_ft_length_penalty.json` | Turunkan `length_penalty` dari nilai bawaan 1 menjadi 0,5 |
+| `finetuned_rms_trim.json` | Gunakan preprocessing RMS + trimming yang sudah ada |
+| `finetuned_beam10.json` | Naikkan beam dari 5 ke 10 |
+| `finetuned_length_penalty.json` | Turunkan `length_penalty` dari nilai bawaan 1 menjadi 0,5 |
 
 Kandidat harus mengurangi WER validasi utama setidaknya 0,5 poin persentase dan tidak menaikkan CER utama atau WER salah satu penutur. Skor utama mengecualikan referensi dengan tag `[nama]` seperti evaluasi test. Skor untuk 235 ujaran lengkap tetap dicatat agar bisa dibaca berdampingan dengan eksperimen sebelumnya. Baseline pretrained beam 5 pada test dijalankan terpisah untuk membandingkan bobot pada pengaturan dekode yang setara. Skor test tidak dipakai untuk menyeleksi varian.
 
@@ -15,12 +15,12 @@ Semua konfigurasi kandidat memakai CPU INT8 agar bisa dijalankan dengan setup re
 Dari root repo, siapkan dependensi dan checkpoint seperti di README Fase 2. Gunakan ID run baru setiap kali.
 
 ```sh
-python -m phase2.src.infer --config phase2/configs/experiments/finetuned_ft_lr1e-5_001_beam5.json --run-id improve_cpu_control_001
-python -m phase2.src.infer --config phase2/configs/experiments/improve_ft_rms_trim.json --run-id improve_cpu_rms_trim_001
-python -m phase2.src.infer --config phase2/configs/experiments/improve_ft_beam10.json --run-id improve_cpu_beam10_001
-python -m phase2.src.infer --config phase2/configs/experiments/improve_ft_length_penalty.json --run-id improve_cpu_length_penalty_001
-python -c 'from phase2.src.evaluate import run; import sys; print(run(sys.argv[1]))' phase2/results/experiments/improve_cpu_control_001/predictions.csv
-python -m phase2.scripts.run_test --config phase2/configs/experiments/whisper_small_beam5.json --run-id improvement_pretrained_beam5_001
+python -m phase2.src.infer --config phase2/configs/experiments/finetuned_ft_lr1e-5_001_beam5.json --run-id experiment_cpu_control_001
+python -m phase2.src.infer --config phase2/configs/experiments/finetuned_rms_trim.json --run-id experiment_cpu_rms_trim_001
+python -m phase2.src.infer --config phase2/configs/experiments/finetuned_beam10.json --run-id experiment_cpu_beam10_001
+python -m phase2.src.infer --config phase2/configs/experiments/finetuned_length_penalty.json --run-id experiment_cpu_length_penalty_001
+python -c 'from phase2.src.evaluate import run; import sys; print(run(sys.argv[1]))' phase2/results/experiments/experiment_cpu_control_001/predictions.csv
+python -m phase2.scripts.run_test --config phase2/configs/experiments/whisper_small_beam5.json --run-id pretrained_beam5_evaluation_001
 ```
 
 Gunakan perintah evaluator yang sama untuk setiap file prediksi validasi. Prediksi lengkap disimpan lokal karena dapat memuat nama penutur.
@@ -42,6 +42,8 @@ RMS + trim diteruskan ke validasi penuh karena hasil pilotnya setara dengan beam
 
 ## Perbandingan test pada beam 5
 
+Nama folder hasil disesuaikan untuk dokumentasi. `run_id` di `run.json` tetap memakai ID saat pengukuran dilakukan.
+
 Kedua konfigurasi tetap memakai `preprocess_v1`, parameter dekode yang sama, CPU dengan komputasi aktual `int8_float32`, dan versi paket yang sama. Kedua run memproses 230 ujaran. Skor utama memakai 228 ujaran setelah mengecualikan dua referensi dengan `[nama]`. Skenario ini menguji perbandingan baseline dan checkpoint fine-tuned dengan beam yang disamakan. Run ini tidak dipakai untuk memilih konfigurasi.
 
 | Model | WER | CER | Substitusi | Penghapusan | Penyisipan |
@@ -51,8 +53,8 @@ Kedua konfigurasi tetap memakai `preprocess_v1`, parameter dekode yang sama, CPU
 
 WER turun 12,92 poin (35,46% relatif). CER turun 4,91 poin. WER turun untuk kedua penutur, dari 36,93% ke 20,05% pada S05 dan dari 35,98% ke 26,50% pada S10. Substitusi dan penghapusan berkurang, sementara penyisipan naik dari 57 menjadi 69. Dua penutur belum cukup untuk mengukur generalisasi di luar kondisi korpus.
 
-- Pretrained beam 5 [catatan run](../test/improvement_pretrained_beam5_001/run.json) dan [metrik](../test/improvement_pretrained_beam5_001/evaluation/metrics.json).
-- Fine-tuned beam 5 [catatan run](../test/improvement_ft_control_beam5_001/run.json) dan [metrik](../test/improvement_ft_control_beam5_001/evaluation/metrics.json).
+- Pretrained beam 5 [catatan run](../test/pretrained_beam5_evaluation_001/run.json) dan [metrik](../test/pretrained_beam5_evaluation_001/evaluation/metrics.json).
+- Fine-tuned beam 5 [catatan run](../test/finetuned_beam5_evaluation_001/run.json) dan [metrik](../test/finetuned_beam5_evaluation_001/evaluation/metrics.json).
 
 Ulangi run fine-tuned dengan perintah `run_test` pada README Fase 2 dan ID baru. Simpan versi paket, perangkat, konfigurasi, dan hash manifest dan prediksi bersama angka WER/CER. Skor fine-tuned pada pengulangan ini sedikit berbeda dari arsip lama (23,43% WER dan 7,20% CER). Untuk melaporkan pengaruh fine-tuning, pakai pasangan run beam 5 dari tabel yang sama.
 
