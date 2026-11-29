@@ -97,8 +97,6 @@ def main():
                  "epoch0_val_wer_hf_greedy", "best_val_wer_hf_greedy", "best_val_loss", "elapsed_sec"]
         text += ["## Fine-tuning (GPU, WER greedy pipeline HF saat training)", "",
                  markdown_table(tcols, [[r[c] for c in tcols] for r in training]), ""]
-    (PHASE2 / "results/experiments").mkdir(parents=True, exist_ok=True)
-    (PHASE2 / "results/experiments/README.md").write_text("\n".join(text), encoding="utf-8")
     print("\n".join(text))
 
 
